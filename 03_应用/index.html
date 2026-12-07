@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<title>企业数据资产目录与质量巡检助手 v2</title>
+<style>
+body{font-family:"Microsoft YaHei",sans-serif;margin:0;background:#f5f7fa;color:#222}
+header{background:#1f3b63;color:#fff;padding:18px 28px}
+header h1{margin:0 0 6px;font-size:22px} header p{margin:0;opacity:.85;font-size:13px}
+.wrap{max-width:1200px;margin:20px auto;padding:0 20px}
+input{padding:10px 12px;width:420px;border:1px solid #c8d0da;border-radius:6px;font-size:14px}
+select{padding:10px;border:1px solid #c8d0da;border-radius:6px}
+table{border-collapse:collapse;width:100%;background:#fff;margin-top:16px;font-size:12px}
+th,td{border:1px solid #dde3ea;padding:7px 9px;text-align:left;vertical-align:top}
+th{background:#eaf0f8;position:sticky;top:0}
+.tag{display:inline-block;background:#e8f0fe;color:#1f3b63;padding:1px 6px;border-radius:3px;margin-right:4px}
+.card{background:#fff;border:1px solid #dde3ea;border-radius:8px;padding:14px 18px;margin-top:16px;font-size:13px}
+h2{font-size:16px;margin-top:26px;border-left:4px solid #1f3b63;padding-left:8px}
+small{color:#666}
+</style></head><body>
+<header><h1>企业数据资产目录与质量巡检助手 · v2</h1><p>云栖生活用品有限公司｜数据治理专员：沈鹤 / 202364106｜基准日 2026-12-01｜脱敏教学数据</p></header>
+<div class="wrap">
+<h2>资产检索</h2>
+<input id="q" placeholder="输入表名、字段名或业务含义检索，例如 channel、退款、实付金额">
+<select id="domain"><option value="">全部主题域</option><option>商品域</option><option>客户域</option><option>交易域</option><option>售后域</option></select>
+<table id="t"><thead><tr><th>主题域</th><th>表名</th><th>字段名</th><th>业务含义</th><th>类型</th><th>必填</th><th>取值范围或约束</th><th>敏感级别</th><th>判断依据</th></tr></thead><tbody></tbody></table>
+<p><small id="cnt"></small></p>
+<h2>血缘关系（v2）</h2>
+<div class="card">
+<div><span class="tag">商品域</span>products.product_id <b>1 : 0..N</b> orders.product_id</div>
+<div style="margin-top:6px"><span class="tag">客户域</span>customers.customer_id <b>1 : 0..N</b> orders.customer_id</div>
+<div style="margin-top:6px"><span class="tag">交易域</span>orders.(order_id,line_no) <b>1 : 0..N</b> refunds.(order_id,line_no)（v2新增，15行无法关联）</div>
+<div style="margin-top:6px"><span class="tag">客户域</span>customers（9列）→ customers_v2（11列，新增 is_blacklist、prefer_channel）</div>
+<div style="margin-top:6px"><span class="tag">口径变更</span>channel_map：线上商城→线上，OFFLINE→线下，尾部空格去除；映射后 4 类</div>
+</div>
+<h2>质量分速览</h2>
+<div class="card">v1 总分 <b>95.072</b>｜v2 总分 <b>95.440</b>（渠道映射后 +0.368）｜40行样本检出率 <b>92.31%</b>｜误报 <b>0</b> 条</div>
+</div>
+<script>
+const DATA = [["products", "product_id", "商品唯一编号，一行一个SKU", "文本", "是", "P0001—P0400，主键，不重复不为空", "商品中心", "商品中心管理员", "日", "内部", "400行全部唯一；抽样P0001位于CSV第2行"], ["products", "product_name", "商品名称，中文品名", "文本", "是", "非空字符串，存在同名不同码", "商品中心", "商品中心管理员", "日", "内部", "P0001=多功能洗发水；400行无空值"], ["products", "category", "商品所属品类（含中英文与尾部空格变体）", "文本", "是", "22种原始写法，标准化后8类", "商品中心", "商品中心管理员", "日", "内部", "P0001=个护清洁；另有Digital、厨房用品 等写法"], ["products", "unit_price", "商品标准售价，单位元（未区分含税）", "数值", "是", "大于0，两位小数", "商品中心", "商品中心管理员", "日", "内部", "P0001=1759.50，均高于同商品成本价"], ["products", "cost_price", "商品标准成本价，单位元", "数值", "是", "大于0且通常小于unit_price", "商品中心", "财务", "日", "内部", "P0001=769.10"], ["products", "status", "商品可售状态", "文本", "是", "在售/缺货/停售，共3种", "商品中心", "商品中心管理员", "日", "内部", "在售322、停售44、缺货34"], ["products", "created_at", "商品档案创建日期", "日期", "是", "YYYY-MM-DD", "商品中心", "商品中心管理员", "低频", "内部", "P0001=2025-09-21"], ["products", "updated_at", "商品档案最近更新日期", "日期", "是", "YYYY-MM-DD，不早于created_at", "商品中心", "商品中心管理员", "日", "内部", "P0001=2026-11-24；全表无倒挂"], ["customers", "customer_id", "客户唯一编号，一行一个客户", "文本", "是", "C00001—C02500，主键", "CRM", "CRM管理员", "日", "内部", "2500行全部唯一"], ["customers", "customer_name", "客户姓名（虚构脱敏）", "文本", "是", "非空，存在重名", "CRM", "CRM管理员", "日", "敏感", "C00001=向桂英；2500行无空值"], ["customers", "gender", "客户性别", "文本", "否", "男/女/未知", "CRM", "CRM管理员", "日", "敏感", "男1214、女1244、未知42"], ["customers", "phone", "客户手机号（脱敏）", "文本", "否", "11位数字或空；114行为空", "CRM", "CRM管理员", "日", "敏感", "C00001=18182338385；缺失率4.56%"], ["customers", "email", "客户电子邮箱", "文本", "否", "含@格式或空；716行为空", "CRM", "CRM管理员", "日", "敏感", "C00001=user1@example.com；缺失率28.64%"], ["customers", "city", "客户所在城市", "文本", "否", "10个城市或空；61行为空", "CRM", "CRM管理员", "日", "内部", "C00001=嘉兴"], ["customers", "register_date", "客户注册日期，CRM未统一格式", "文本", "是", "5种写法：YYYY-MM-DD 1817、YYYY/MM/DD 297、YYYY.MM.DD 210、中文105、DD/MM/YYYY 71", "CRM", "CRM管理员", "低频", "内部", "C00002=2025.12.13；C00003格式不同"], ["customers", "member_level", "会员等级", "文本", "否", "普通/银卡/金卡/铂金", "CRM", "运营部", "日", "内部", "金卡639、铂金632、普通624、银卡605"], ["customers", "birthday", "客户出生日期，格式未统一", "文本", "否", "5种写法；示例1999-01-17、29/06/1965", "CRM", "CRM管理员", "低频", "敏感", "C00002=29/06/1965"], ["orders", "order_id", "订单号，同一订单可含多行", "文本", "是", "O+年份+序号；18000个唯一值", "交易系统", "交易系统管理员", "实时", "内部", "25997行中18000个订单号；非行级主键"], ["orders", "line_no", "订单行号，与order_id组成行级主键", "整数", "是", "1/2/3；与order_id组合应唯一", "交易系统", "交易系统管理员", "实时", "内部", "500行（250组）组合重复"], ["orders", "order_date", "下单日期，交易系统未统一格式", "文本", "是", "5种写法；ISO格式25205行，其余792行", "交易系统", "交易系统管理员", "实时", "内部", "O202615292=2026-04-28；O202600760=28/07/2026"], ["orders", "customer_id", "下单客户编号，可为空或指向历史编码", "文本", "否", "C00001形式；1020行为空，C99999共277行", "交易系统", "客服部", "实时", "内部", "O202502118行2=C99999，客户表无此编码"], ["orders", "product_id", "下单商品编号，应关联商品主表", "文本", "是", "P0001形式；P9999共515行无主表记录", "交易系统", "商品中心", "实时", "内部", "O202510035行1=P9999"], ["orders", "quantity", "购买数量，单位件", "整数", "是", "正整数；0值267行、负值255行", "交易系统", "运营部", "实时", "内部", "O202615292行1=3"], ["orders", "unit_price", "成交单价，单位元", "数值", "是", "大于0；0值126行、负值139行", "交易系统", "财务部", "实时", "内部", "O202615292行1=219.10"], ["orders", "discount_rate", "折扣率，小数，0.1表示10%", "数值", "是", "0—1；样本0.01—0.30", "交易系统", "财务部", "实时", "内部", "O202615292行1=0.16"], ["orders", "pay_amount", "实付金额，单位元；业务口径称含运费不含税（待书面确认）", "数值", "是", "应等于quantity×unit_price×(1-discount_rate)；395行偏差>0.01", "交易系统", "财务部", "实时", "内部", "O202615292行1=552.13≈3×219.10×0.84"], ["orders", "cost_amount", "订单行成本金额，单位元；空值不代表0", "数值", "否", "大于0或空；1327行为空（5.10%）", "交易系统", "财务部", "实时", "内部", "O202615292行1=497.28；反证“不会空”说法"], ["orders", "channel", "销售渠道，历史存在同义写法", "文本", "是", "原始7种写法；映射后4类：线上/线下/小程序/电商", "交易系统", "运营部", "月", "内部", "O202600760=线上商城；O202506530=OFFLINE"], ["orders", "store_id", "线下门店编号；线上订单原则上为空", "文本", "否", "S01—S06或空；线下订单均有值", "交易系统", "运营部", "实时", "内部", "O202615292行1为空（线上）；线下7404行均有值"], ["orders", "order_status", "订单状态", "文本", "是", "已完成/已退款/已取消/待支付", "交易系统", "运营部", "实时", "内部", "已完成21266、已退款2030、待支付1375、已取消1326"], ["orders", "created_at", "记录创建时间", "日期时间", "是", "YYYY-MM-DD HH:MM:SS；应不早于order_date", "交易系统", "IT部", "实时", "内部", "O202606935行1创建2026-09-09早于下单2026-09-11"], ["refunds", "refund_id", "退款流水号（变更新增）", "文本", "是", "RF00001—RF00200，主键", "交易系统", "财务部", "实时", "内部", "200行全部唯一"], ["refunds", "order_id", "被退款的原订单号（变更新增）", "文本", "是", "应关联orders.order_id；15行无法关联", "交易系统", "财务部", "实时", "内部", "RF00186=O202695283，订单表无此号"], ["refunds", "line_no", "被退款的原订单行号（变更新增）", "整数", "是", "与order_id共同定位订单行", "交易系统", "财务部", "实时", "内部", "RF00037行2"], ["refunds", "refund_date", "退款发生日期（变更新增）", "日期", "是", "YYYY-MM-DD", "交易系统", "财务部", "实时", "内部", "RF00001=2026-02-23"], ["refunds", "refund_amount", "退款金额，单位元（变更新增）", "数值", "是", "不得超过对应订单行实付；10行为非正值、3行超额", "交易系统", "财务部", "实时", "内部", "RF00001=1240.61>对应实付992.49"], ["refunds", "refund_reason", "退款原因（变更新增）", "文本", "是", "七天无理由/质量问题/发错货/其他", "交易系统", "客服部", "实时", "内部", "四种取值52/42/52/54行"], ["customers_v2", "is_blacklist", "是否黑名单（变更新增）", "文本", "是", "是/否；是68行、否2432行，无空值", "CRM", "风控", "日", "敏感", "C00001=是，C00002=否"], ["customers_v2", "prefer_channel", "客户偏好渠道（变更新增）", "文本", "否", "线上/线下/小程序/电商或空；898行为空", "CRM", "运营部", "月", "内部", "C00002=线下，C00001为空"]];
+const dom = t => t==='products'?'商品域':(t.startsWith('customers')?'客户域':t==='refunds'?'售后域':'交易域');
+function render(){
+ const q=document.getElementById('q').value.trim().toLowerCase();
+ const d=document.getElementById('domain').value;
+ const rows=DATA.filter(r=>{
+   const hay=(r[0]+' '+r[1]+' '+r[2]+' '+r[3]+' '+r[6]).toLowerCase();
+   return (!q||hay.includes(q))&&(!d||dom(r[0])===d);
+ });
+ document.querySelector('#t tbody').innerHTML=rows.map(r=>`<tr><td><span class="tag">${dom(r[0])}</span>${dom(r[0])}</td><td>${r[0]}</td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${r[9]}</td><td><small>${r[10]}</small></td></tr>`).join('');
+ document.getElementById('cnt').textContent=`共 ${rows.length} 个字段（原始31 + 变更新增8）；数据字典口径见 02_分析/数据字典.csv`;
+}
+document.getElementById('q').addEventListener('input',render);
+document.getElementById('domain').addEventListener('change',render);
+render();
+</script></body></html>

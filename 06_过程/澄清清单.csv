@@ -1,0 +1,9 @@
+﻿澄清编号,问题描述,涉及字段或文档,已尝试的验证方式,业务方回复,收到日期,处理结果
+Q1,渠道实际取值几种、是否有同义写法,orders.channel,value_counts得7种原值/6种去空格/4类语义,材料包未提供,,待确认
+Q2,唯一标识是order_id还是order_id+line_no,orders.order_id/line_no,分组计数18000订单号、250组组合重复,材料包未提供,,待确认
+Q3,cost_amount空值比例、空值是否代表0,orders.cost_amount,统计1327行空，占5.10%,材料包未提供,,待确认
+Q4,注册日期与下单日期格式是否一致,customers.register_date/orders.order_date,各统计出5种格式,材料包未提供,,待确认
+Q5,是否存在客户表找不到的订单,orders.customer_id,发现C99999共277行,材料包未提供,,待确认
+Q6,pay_amount与理论金额是否勾稽,orders金额字段,395行偏差>0.01元,材料包未提供,,待确认
+Q7,pay_amount是否含运费不含税,orders.pay_amount,源文件无运费/税额字段，不可数据反证,材料包未提供,,待确认
+Q8,新增字段业务含义与空值口径,customers_v2.is_blacklist/prefer_channel,是68行；prefer_channel空898行,材料包未提供,,待确认
